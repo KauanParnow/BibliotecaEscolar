@@ -1,9 +1,20 @@
 """Configurações compartilhadas pelo aplicativo."""
 
+import sys
 from pathlib import Path
 
 PASTA_RAIZ = Path(__file__).resolve().parent.parent
-CAMINHO_BANCO = PASTA_RAIZ / "biblioteca.db"
+
+
+def obter_pasta_dados():
+    """Define onde arquivos criados pelo programa devem ser armazenados."""
+    if getattr(sys, "frozen", False):
+        # Em um executável, mantém o banco ao lado do arquivo .exe.
+        return Path(sys.executable).resolve().parent
+    return PASTA_RAIZ
+
+
+CAMINHO_BANCO = obter_pasta_dados() / "biblioteca.db"
 
 AZUL = "#2563EB"
 AZUL_ESCURO = "#1D4ED8"

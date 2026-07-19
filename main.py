@@ -69,6 +69,7 @@ class AplicacaoBiblioteca(ctk.CTk):
         ).pack(pady=(0, 20))
 
     def _abrir_emprestimos(self):
+        self.withdraw()
         TelaEmprestimos(self)
 
 

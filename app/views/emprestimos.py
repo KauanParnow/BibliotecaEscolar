@@ -45,16 +45,30 @@ class TelaEmprestimos(ctk.CTkToplevel):
         self.geometry("920x610")
         self.minsize(820, 540)
         self.configure(fg_color=FUNDO)
+        self.protocol("WM_DELETE_WINDOW", self._encerrar_aplicacao)
         self.alunos_abertos = {}
         self.livros_abertos = {}
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(0, weight=1)
+        self.grid_rowconfigure(1, weight=1)
         self._montar_interface()
         self.atualizar_devolucoes()
 
     def _montar_interface(self):
+        cabecalho = ctk.CTkFrame(self, fg_color="transparent")
+        cabecalho.grid(row=0, column=0, padx=24, pady=(20, 0), sticky="ew")
+        ctk.CTkButton(
+            cabecalho,
+            text="← Voltar ao início",
+            command=self._voltar_inicio,
+            fg_color="transparent",
+            hover_color="#E0ECFF",
+            text_color=AZUL,
+            width=150,
+            height=34,
+        ).pack(anchor="w")
+
         abas = ctk.CTkTabview(self, fg_color="white", segmented_button_fg_color="#E2E8F0", segmented_button_selected_color=AZUL, segmented_button_selected_hover_color=AZUL_ESCURO, text_color=TEXTO_ESCURO)
-        abas.grid(row=0, column=0, padx=24, pady=24, sticky="nsew")
+        abas.grid(row=1, column=0, padx=24, pady=(10, 24), sticky="nsew")
         registro = abas.add("Registrar empréstimo")
         devolucao = abas.add("Registrar devolução")
         abas.set("Registrar empréstimo")
@@ -144,7 +158,11 @@ class TelaEmprestimos(ctk.CTkToplevel):
             with conectar() as conexao:
                 emprestimos = conexao.execute(f"SELECT id, livro_nome, data_prevista_devolucao FROM emprestimos WHERE id IN ({marcadores}) ORDER BY data_prevista_devolucao", ids).fetchall()
             for emprestimo in emprestimos:
-                texto = f"{emprestimo['livro_nome']} · devolução: {self._formatar_data(emprestimo['data_prevista_devolucao'])}"
+                texto = (
+                    f"{emprestimo['livro_nome']} · devolução: "
+                    f"{self._formatar_data(emprestimo['data_prevista_devolucao'])} "
+                    f"· registro nº {emprestimo['id']}"
+                )
                 self.livros_abertos[texto] = emprestimo["id"]
         opcoes = list(self.livros_abertos) or ["Nenhum livro em aberto"]
         self.livro_devolucao.configure(values=opcoes)
@@ -159,6 +177,15 @@ class TelaEmprestimos(ctk.CTkToplevel):
             conexao.execute("UPDATE emprestimos SET data_devolucao = ? WHERE id = ?", (date.today().isoformat(), emprestimo_id))
         self.atualizar_devolucoes()
         messagebox.showinfo("Devolução registrada", "A devolução foi registrada com a data de hoje.", parent=self)
+
+    def _voltar_inicio(self):
+        """Fecha esta tela e torna a janela inicial visível novamente."""
+        self.master.deiconify()
+        self.destroy()
+
+    def _encerrar_aplicacao(self):
+        """Ao fechar a janela de empréstimos, encerra todo o sistema."""
+        self.master.destroy()
 
     def _limpar_formulario(self):
         self.livro.delete(0, "end")

@@ -24,6 +24,13 @@ def criar_tabelas():
         else:
             _adicionar_colunas_faltantes(conexao, colunas)
 
+        conexao.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_emprestimos_abertos
+            ON emprestimos (data_devolucao, responsavel, turma, turno)
+            """
+        )
+
 
 def _criar_tabela(conexao):
     conexao.execute(

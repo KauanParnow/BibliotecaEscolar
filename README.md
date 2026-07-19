@@ -85,3 +85,4 @@ python main.py
 
 O arquivo `biblioteca.db` é criado automaticamente ao iniciar o sistema. Ele guarda os empréstimos registrados, incluindo os que já foram devolvidos.
 
+Durante o desenvolvimento, o banco fica na pasta principal do projeto. Caso o sistema seja transformado em um arquivo `.exe`, o banco será criado na mesma pasta do executável.
